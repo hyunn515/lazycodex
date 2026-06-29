@@ -121,6 +121,23 @@ describe("buildCodexGoalInstruction aggregate mode", () => {
 		expect(text).toContain("checkpoint");
 	});
 
+	it("#given a final aggregate story #when rendering instructions #then keeps human-facing final documents in the user's language", () => {
+		const { text } = buildCodexGoalInstruction({
+			plan: makePlan({ codexGoalMode: "aggregate" }),
+			goal: makeGoal(),
+			isFinal: true,
+		});
+
+		expect(text).toContain("same natural language as the user's latest explicit request or original brief");
+		expect(text).toContain(
+			"Human-facing final deliverables, reviewer summaries, handoff notes, and Markdown documents",
+		);
+		expect(text).toContain("Do not translate code, commands, JSON keys, file paths, or log output");
+		expect(text).toContain("classify every linked artifact as either user-facing deliverable or internal evidence");
+		expect(text).toContain("same-language synthesis artifact");
+		expect(text).toContain("record a quality-gate blocker before update_goal");
+	});
+
 	it("#given a scoped plan #when rendering final commands #then includes the session id option", () => {
 		const { text } = buildCodexGoalInstruction({
 			plan: makePlan({
